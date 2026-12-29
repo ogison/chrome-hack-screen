@@ -2,6 +2,21 @@
 // すべてのアニメーション効果を統合し、管理する
 
 /* global SettingsManager, MatrixEffect, TerminalEffect, GlitchEffect */
+/* global RadarEffect, NetworkEffect, DecryptEffect, MushroomEffect, CatEffect, PopupEffect */
+
+// スタイル名と、使用するエフェクトの対応（配列の順に重ねて表示する）
+const STYLE_EFFECTS = {
+  mix: [MatrixEffect, TerminalEffect, GlitchEffect],
+  matrix: [MatrixEffect],
+  terminal: [TerminalEffect],
+  glitch: [GlitchEffect],
+  radar: [RadarEffect],
+  network: [NetworkEffect],
+  decrypt: [DecryptEffect],
+  mushroom: [MushroomEffect],
+  cat: [CatEffect],
+  popup: [PopupEffect]
+};
 
 class HackingAnimation {
   constructor() {
@@ -48,28 +63,12 @@ class HackingAnimation {
   }
 
   startEffects() {
-    const { style } = this.settings;
-
-    // マトリックスエフェクト
-    if (style === 'matrix' || style === 'mix') {
-      const matrix = new MatrixEffect(this.container);
-      matrix.init();
-      this.effects.push(matrix);
-    }
-
-    // ターミナルエフェクト
-    if (style === 'terminal' || style === 'mix') {
-      const terminal = new TerminalEffect(this.container);
-      terminal.init();
-      this.effects.push(terminal);
-    }
-
-    // グリッチエフェクト
-    if (style === 'glitch' || style === 'mix') {
-      const glitch = new GlitchEffect(this.container);
-      glitch.init();
-      this.effects.push(glitch);
-    }
+    const effectClasses = STYLE_EFFECTS[this.settings.style] || STYLE_EFFECTS.mix;
+    effectClasses.forEach(EffectClass => {
+      const effect = new EffectClass(this.container, this.settings);
+      effect.init();
+      this.effects.push(effect);
+    });
   }
 
   setupEventListeners() {
@@ -148,10 +147,12 @@ class HackingAnimation {
   }
 }
 
-// 既に実行中でなければ開始
-if (!window.hackingAnimationInstance) {
+// background.js から、アイコンがクリックされるたびに呼ばれる
+window.startHackingAnimation = () => {
+  if (window.hackingAnimationInstance) {
+    console.log('Hacking animation is already running');
+    return;
+  }
   window.hackingAnimationInstance = new HackingAnimation();
   window.hackingAnimationInstance.init();
-} else {
-  console.log('Hacking animation is already running');
-}
+};
