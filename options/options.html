@@ -28,10 +28,22 @@
         <div class="setting-item">
           <label for="style">アニメーションスタイル</label>
           <select id="style">
-            <option value="mix">ミックス（全て）</option>
-            <option value="matrix">マトリックス風</option>
-            <option value="terminal">ターミナル風</option>
-            <option value="glitch">グリッチ風</option>
+            <optgroup label="定番">
+              <option value="mix">ミックス（マトリックス＋ターミナル＋グリッチ）</option>
+              <option value="matrix">マトリックス風</option>
+              <option value="terminal">ターミナル風</option>
+              <option value="glitch">グリッチ風</option>
+            </optgroup>
+            <optgroup label="真面目">
+              <option value="radar">レーダー索敵</option>
+              <option value="network">ネットワーク侵食</option>
+              <option value="decrypt">暗号解読</option>
+            </optgroup>
+            <optgroup label="おバカ">
+              <option value="mushroom">キノコだらけ</option>
+              <option value="cat">ねこ占拠</option>
+              <option value="popup">しょうもない警告の嵐</option>
+            </optgroup>
           </select>
         </div>
 

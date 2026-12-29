@@ -1,6 +1,22 @@
 // background.js - バックグラウンドスクリプト
 // 拡張機能アイコンのクリックイベントを処理
 
+// 注入するスクリプト（依存関係があるため、この順番で実行する）
+const SCRIPT_FILES = [
+  'utils/storage.js',
+  'animations/matrix.js',
+  'animations/glitch.js',
+  'animations/terminal.js',
+  'animations/canvas-effect.js',
+  'animations/radar.js',
+  'animations/network.js',
+  'animations/decrypt.js',
+  'animations/mushroom.js',
+  'animations/cat.js',
+  'animations/popup.js',
+  'content.js'
+];
+
 chrome.action.onClicked.addListener(async (tab) => {
   try {
     // 保護されたページかチェック
@@ -9,37 +25,22 @@ chrome.action.onClicked.addListener(async (tab) => {
       return;
     }
 
-    // CSSを注入
-    await chrome.scripting.insertCSS({
-      target: { tabId: tab.id },
-      files: ['animations/styles.css']
+    const target = { tabId: tab.id };
+
+    // 同じページで2回注入するとクラスの二重宣言エラーになるため、注入は初回だけ行う
+    const [{ result: loaded }] = await chrome.scripting.executeScript({
+      target,
+      func: () => typeof window.startHackingAnimation === 'function'
     });
 
-    // アニメーションスクリプトを順番に注入
-    await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      files: ['utils/storage.js']
-    });
+    if (!loaded) {
+      await chrome.scripting.insertCSS({ target, files: ['animations/styles.css'] });
+      await chrome.scripting.executeScript({ target, files: SCRIPT_FILES });
+    }
 
     await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      files: ['animations/matrix.js']
-    });
-
-    await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      files: ['animations/glitch.js']
-    });
-
-    await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      files: ['animations/terminal.js']
-    });
-
-    // メインのcontent.jsを注入（統合コントローラー）
-    await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      files: ['content.js']
+      target,
+      func: () => window.startHackingAnimation()
     });
 
   } catch (error) {
