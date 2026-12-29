@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const durationValue = document.getElementById('duration-value');
   const styleSelect = document.getElementById('style');
   const colorSchemeSelect = document.getElementById('colorScheme');
-  const soundEnabledCheckbox = document.getElementById('soundEnabled');
   const saveButton = document.getElementById('save');
   const resetButton = document.getElementById('reset');
   const statusDiv = document.getElementById('status');
@@ -33,7 +32,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       durationValue.textContent = settings.duration;
       styleSelect.value = settings.style;
       colorSchemeSelect.value = settings.colorScheme;
-      soundEnabledCheckbox.checked = settings.soundEnabled;
+      // 以前の版で保存された、今は選べない色（custom）は緑として扱う
+      if (!colorSchemeSelect.value) {
+        colorSchemeSelect.value = 'green';
+      }
     } catch (error) {
       console.error('Failed to load settings:', error);
       showStatus('設定の読み込みに失敗しました', 'error');
@@ -46,8 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const settings = {
         duration: parseInt(durationInput.value, 10),
         style: styleSelect.value,
-        colorScheme: colorSchemeSelect.value,
-        soundEnabled: soundEnabledCheckbox.checked
+        colorScheme: colorSchemeSelect.value
       };
 
       const success = await SettingsManager.saveSettings(settings);

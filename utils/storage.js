@@ -3,8 +3,7 @@
 const DEFAULT_SETTINGS = {
   duration: 10, // 秒
   style: 'mix', // 選択肢は content.js の STYLE_EFFECTS を参照
-  colorScheme: 'green',
-  soundEnabled: false
+  colorScheme: 'green'
 };
 
 class SettingsManager {
